@@ -1,4 +1,4 @@
-// Token Tank 1.1.0: plan usage of Antigravity, ChatGPT, Claude and Grok, read every minute by the person's own server
+// Token Tank 1.1.1: plan usage of Antigravity, ChatGPT, Claude and Grok, read every minute by the person's own server
 // and served by their Cloudflare Worker. All four are shown equally, in a fixed alphabetical order.
 // Each bar is filled in its brand's colours, and shows the weekly limit with its reset day and time.
 // CHANGE THIS to your own Worker's address (see docs/SETUP.md, Part 4). Also put its host name in widget.json.
@@ -206,13 +206,16 @@ widget = {
           room ? HStack({ spacing: 3, width: room, frameAlign: "trailing" }, signs(r, on).filter(Boolean)) : null)))(r.a.top === "needs")]))));
 
     // medium: a 2 x 2 grid of equal tiles. Under each bar: the AI's state with its sessions, or its weekly reset when it rests.
+    // Every small line in medium is the same 13 pt text, never shrunk: the reset shows as a clock icon and its time ("Fri 12:30 AM").
     if (f === "medium") {
       const tw = Math.floor((cw - 12) / 2), iw = tw - 12;
+      const resetLine = (r, on, c = r.week?.used >= 100 ? RED : S.gray) => r.week?.at
+        ? HStack({ spacing: 3 }, Icon("clock-counter-clockwise", { font: 13, width: 13, height: 13, color: c, label: r.week.used >= 100 ? "back" : "resets" }), second(dayTime(ctx, r.week.at), 13, { color: c }))
+        : second(resets(ctx, r.week), 13, { color: c });
       const tile = (r, on = r.a.top === "needs") => VStack({ align: "leading", spacing: 4, width: tw, ...band(on, 6, 1) },
         HStack({ spacing: 4, width: iw }, r.T({ font: 15, weight: "semibold", color: inkOf(on), lineLimit: 1 }), Spacer({ minLength: 0 }), num(r.week, 15, { minScale: 0.85, ...(on ? { color: GROUND } : {}) })),
         bar(r, r.week, iw, 8, on, true),
-        r.a.mood !== "idle" ? status(r, 13, on, 15) : HStack({ spacing: 4, width: iw }, PIXEL ? tank(r, "idle", 15, on) : null,
-          second(resets(ctx, r.week), 13, { minScale: 0.7, color: r.week?.used >= 100 ? RED : S.gray }), Spacer({ minLength: 0 })));
+        r.a.mood !== "idle" ? status(r, 13, on, 15) : HStack({ spacing: 4, width: iw }, PIXEL ? tank(r, "idle", 15, on) : null, resetLine(r, on), Spacer({ minLength: 0 })));
       // Under the tiles: when the server last read the usage.
       return VStack(base, tapToRefresh(VStack({ spacing: 0, ...FULL },
         HStack({ spacing: 12, align: "top" }, tile(rows[0]), tile(rows[1])), Spacer({ minLength: 0 }),

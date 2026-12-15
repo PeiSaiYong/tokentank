@@ -6,6 +6,14 @@ Versions follow [Semantic Versioning](https://semver.org): a new feature raises 
 To update, pull the repo, then add the widget again from the new `widget/widget.js` and `widget/widget.json` (keep your own Worker address in both).
 If you run the collector, run its install script again: it updates the collector and `hook.py`, and keeps your push key.
 
+## 1.1.1 (2026-12-15)
+
+### Fixed
+
+- In the medium widget, every small line now has the same text size.
+  A long reset time such as "Resets Fri 12:30 AM" used to shrink to fit next to its Tank, so it looked smaller than "Updated 5:04 PM" and the other lines.
+  The reset now shows as a clock icon and its time ("Fri 12:30 AM"), which always fits at full size.
+
 ## 1.1.0 (2026-12-15)
 
 ### New

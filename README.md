@@ -2,7 +2,7 @@
 
 See how much of your AI plans is left, and when each limit resets, on your iPhone Home Screen.
 
-**Version 1.1.0** · [What's new](CHANGELOG.md)
+**Version 1.1.1** · [What's new](CHANGELOG.md)
 
 It covers four AI tools: **Antigravity**, **ChatGPT** (through Codex), **Claude** (through Claude Code) and **Grok** (through Grok Build).
 You can use any of them, you don't need all four.
