@@ -1,4 +1,4 @@
-// Token Tank 1.1.1: plan usage of Antigravity, ChatGPT, Claude and Grok, read every minute by the person's own server
+// Token Tank 1.1.2: plan usage of Antigravity, ChatGPT, Claude and Grok, read every minute by the person's own server
 // and served by their Cloudflare Worker. All four are shown equally, in a fixed alphabetical order.
 // Each bar is filled in its brand's colours, and shows the weekly limit with its reset day and time.
 // CHANGE THIS to your own Worker's address (see docs/SETUP.md, Part 4). Also put its host name in widget.json.
@@ -98,14 +98,18 @@ function resets(ctx, w) {
   if (!w.at) return w.used > 0 ? "No reset time given" : "Ready";
   return (w.used >= 100 ? "Back " : "Resets ") + dayTime(ctx, w.at);
 }
-// When the server last read the usage: "Updated 5:02 PM", with the day when it was not today.
-// It turns red after 30 minutes, because the numbers may then be stuck.
+// When the server last read the usage: a cloud with a tick and the time ("5:02 PM"), with the day when it was not today.
+// After 30 minutes it turns into a red cloud with a warning, because the numbers may then be stuck.
+// It is quieter than the tiles (muted grey), so it reads as a footnote, not as part of an AI.
 const OLD = 30 * MIN;
 function clockOf(ctx, ms) {
   const today = dayOf(ms, ctx.timeZone) === dayOf(ctx.now, ctx.timeZone);
   return formatOf(ctx.locale, { ...(today ? {} : { weekday: "short" }), hour: "numeric", minute: "2-digit", hour12: ctx.units.hours === 12, timeZone: ctx.timeZone }).format(new Date(ms));
 }
-const updated = (ctx, at, font) => at ? second("Updated " + clockOf(ctx, at), font, { color: ctx.now - at > OLD ? RED : S.gray, monospacedDigit: true }) : null;
+const updated = (ctx, at, font) => { if (!at) return null;
+  const old = ctx.now - at > OLD, color = old ? RED : S.muted;
+  return HStack({ spacing: 4 }, Icon(old ? "cloud-warning" : "cloud-check", { font: font + 2, width: font + 2, height: font + 2, color, label: old ? "updated, may be stuck," : "updated" }),
+    t(clockOf(ctx, at), font, "regular", { color, monospacedDigit: true })); };
 
 // The motif: a thick bar per service, filled in its brand's colours on a faint track.
 // ChatGPT's bar carries a few small 4-point stars, as glitter on its filled part.
@@ -216,11 +220,11 @@ widget = {
         HStack({ spacing: 4, width: iw }, r.T({ font: 15, weight: "semibold", color: inkOf(on), lineLimit: 1 }), Spacer({ minLength: 0 }), num(r.week, 15, { minScale: 0.85, ...(on ? { color: GROUND } : {}) })),
         bar(r, r.week, iw, 8, on, true),
         r.a.mood !== "idle" ? status(r, 13, on, 15) : HStack({ spacing: 4, width: iw }, PIXEL ? tank(r, "idle", 15, on) : null, resetLine(r, on), Spacer({ minLength: 0 })));
-      // Under the tiles: when the server last read the usage.
+      // Under the tiles, centred across both columns so it belongs to neither AI: when the server last read the usage.
       return VStack(base, tapToRefresh(VStack({ spacing: 0, ...FULL },
-        HStack({ spacing: 12, align: "top" }, tile(rows[0]), tile(rows[1])), Spacer({ minLength: 0 }),
-        HStack({ spacing: 12, align: "top" }, tile(rows[2]), tile(rows[3])), Spacer({ minLength: 0 }),
-        HStack({ spacing: 0, maxWidth: "infinity", padding: { leading: 6 } }, updated(ctx, at, 13), Spacer({ minLength: 0 })))));
+        HStack({ spacing: 12, align: "top" }, tile(rows[0]), tile(rows[1])), Spacer({ minLength: 2 }),
+        HStack({ spacing: 12, align: "top" }, tile(rows[2]), tile(rows[3])), Spacer({ minLength: 1 }),
+        HStack({ spacing: 0, maxWidth: "infinity", frameAlign: "center" }, updated(ctx, at, 13)))));
     }
 
     const head = HStack({ spacing: 8, height: 32, margin: { trailing: -4 } },

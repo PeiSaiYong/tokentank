@@ -45,7 +45,7 @@ import time
 import urllib.error
 import urllib.request
 
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 USER_AGENT = f"tokentank-collector/{VERSION}"
 
 IS_MAC = sys.platform == "darwin"

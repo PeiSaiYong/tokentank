@@ -6,6 +6,14 @@ Versions follow [Semantic Versioning](https://semver.org): a new feature raises 
 To update, pull the repo, then add the widget again from the new `widget/widget.js` and `widget/widget.json` (keep your own Worker address in both).
 If you run the collector, run its install script again: it updates the collector and `hook.py`, and keeps your push key.
 
+## 1.1.2 (2026-12-15)
+
+### Changed
+
+- The last update time is now a small cloud icon with a tick and the time ("5:04 PM"), instead of the word "Updated".
+  After 30 minutes it becomes a red cloud with a warning.
+- In medium it sits centred under both columns, in a quieter grey, so it no longer reads as part of the AI above it.
+
 ## 1.1.1 (2026-12-15)
 
 ### Fixed
