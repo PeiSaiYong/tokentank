@@ -2,7 +2,7 @@
 
 See how much of your AI plans is left, and when each limit resets, on your iPhone Home Screen.
 
-**Version 1.0.0** · [What's new](CHANGELOG.md)
+**Version 1.1.0** · [What's new](CHANGELOG.md)
 
 It covers four AI tools: **Antigravity**, **ChatGPT** (through Codex), **Claude** (through Claude Code) and **Grok** (through Grok Build).
 You can use any of them, you don't need all four.
@@ -19,6 +19,9 @@ See [docs/HOOKS.md](docs/HOOKS.md).
 
 Tap the small or medium widget to refresh it.
 The numbers, bars and Tanks spring back in with a little bounce, and every Tank shuffles its feet.
+
+The medium and large widgets show when your server last read the usage ("Updated 5:04 PM").
+It turns red after 30 minutes, so you can tell at a glance when the numbers are stuck.
 
 <img src="docs/images/tank-poses.png" alt="One Tank per AI, and Tank's four faces" width="60%">
 

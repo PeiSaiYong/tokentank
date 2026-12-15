@@ -1,4 +1,4 @@
-// Token Tank 1.0.0: plan usage of Antigravity, ChatGPT, Claude and Grok, read every minute by the person's own server
+// Token Tank 1.1.0: plan usage of Antigravity, ChatGPT, Claude and Grok, read every minute by the person's own server
 // and served by their Cloudflare Worker. All four are shown equally, in a fixed alphabetical order.
 // Each bar is filled in its brand's colours, and shows the weekly limit with its reset day and time.
 // CHANGE THIS to your own Worker's address (see docs/SETUP.md, Part 4). Also put its host name in widget.json.
@@ -98,7 +98,14 @@ function resets(ctx, w) {
   if (!w.at) return w.used > 0 ? "No reset time given" : "Ready";
   return (w.used >= 100 ? "Back " : "Resets ") + dayTime(ctx, w.at);
 }
-const ago = ms => { const m = Math.round(ms / 60000); return m < 60 ? m + " min" : m < 1440 ? Math.round(m / 60) + " h" : Math.round(m / 1440) + " d"; };
+// When the server last read the usage: "Updated 5:02 PM", with the day when it was not today.
+// It turns red after 30 minutes, because the numbers may then be stuck.
+const OLD = 30 * MIN;
+function clockOf(ctx, ms) {
+  const today = dayOf(ms, ctx.timeZone) === dayOf(ctx.now, ctx.timeZone);
+  return formatOf(ctx.locale, { ...(today ? {} : { weekday: "short" }), hour: "numeric", minute: "2-digit", hour12: ctx.units.hours === 12, timeZone: ctx.timeZone }).format(new Date(ms));
+}
+const updated = (ctx, at, font) => at ? second("Updated " + clockOf(ctx, at), font, { color: ctx.now - at > OLD ? RED : S.gray, monospacedDigit: true }) : null;
 
 // The motif: a thick bar per service, filled in its brand's colours on a faint track.
 // ChatGPT's bar carries a few small 4-point stars, as glitter on its filled part.
@@ -138,10 +145,10 @@ function tank(r, mood, size, on) {
 }
 // The state of one AI, then its count of sessions. Pixel look: "Tank 1", "Tank 2  tick 1", or a resting Tank alone.
 // Icon look: "bell 1  tick 2", "bolt 2", "tick 3", or nothing when it rests. A bolt alone when only the usage went up.
-function status(r, font, on) {
+function status(r, font, on, size = font + 4) {
   const a = r.a, out = [], count = (n, color) => n ? t(String(n), font, "semibold", { color, monospacedDigit: true }) : null;
   const first = a.top ? (a.anyCount && a.top === "working" ? 0 : a[a.top]) : a.done;
-  if (PIXEL) out.push(tank(r, a.mood, font + 4, on), count(first, inkOf(on)));
+  if (PIXEL) out.push(tank(r, a.mood, size, on), count(first, inkOf(on)));
   else if (a.top) out.push(mark(r, a.top, font, on), count(first, inkOf(on)));
   if (a.done && (a.top || !PIXEL)) out.push(mark(r, "done", font, on), count(a.done, grayOf(on)));
   return HStack({ spacing: 4 }, out.filter(Boolean));
@@ -168,6 +175,7 @@ widget = {
   timeline(ctx) {
     const at = [];
     for (const r of rowsOf(ctx)) { for (const w of r.list) if (w.at && w.at - ctx.now < DAY) at.push(w.at + 1000); for (const e of r.a.ends) at.push(e + 1000); }
+    const got = ctx.state.data?.at; if (got) at.push(got + OLD + 1000);   // the Updated time turns red when the numbers are old
     const kept = [];
     for (const x of [...new Set(at)].sort((a, b) => a - b)) if (x > ctx.now) { if (kept.length && x - kept[kept.length - 1] < 5 * MIN) kept[kept.length - 1] = x; else kept.push(x); }
     return kept.slice(0, 12).map(x => ({ at: x, state: {} }));
@@ -200,20 +208,21 @@ widget = {
     // medium: a 2 x 2 grid of equal tiles. Under each bar: the AI's state with its sessions, or its weekly reset when it rests.
     if (f === "medium") {
       const tw = Math.floor((cw - 12) / 2), iw = tw - 12;
-      const tile = (r, on = r.a.top === "needs") => VStack({ align: "leading", spacing: 5, width: tw, ...band(on, 6, 3) },
+      const tile = (r, on = r.a.top === "needs") => VStack({ align: "leading", spacing: 4, width: tw, ...band(on, 6, 1) },
         HStack({ spacing: 4, width: iw }, r.T({ font: 15, weight: "semibold", color: inkOf(on), lineLimit: 1 }), Spacer({ minLength: 0 }), num(r.week, 15, { minScale: 0.85, ...(on ? { color: GROUND } : {}) })),
-        bar(r, r.week, iw, 10, on, true),
-        r.a.mood !== "idle" ? status(r, 13, on) : HStack({ spacing: 4, width: iw }, PIXEL ? tank(r, "idle", 17, on) : null,
+        bar(r, r.week, iw, 8, on, true),
+        r.a.mood !== "idle" ? status(r, 13, on, 15) : HStack({ spacing: 4, width: iw }, PIXEL ? tank(r, "idle", 15, on) : null,
           second(resets(ctx, r.week), 13, { minScale: 0.7, color: r.week?.used >= 100 ? RED : S.gray }), Spacer({ minLength: 0 })));
+      // Under the tiles: when the server last read the usage.
       return VStack(base, tapToRefresh(VStack({ spacing: 0, ...FULL },
-        HStack({ spacing: 12, align: "top" }, tile(rows[0]), tile(rows[1])), Spacer({ minLength: 2 }),
-        HStack({ spacing: 12, align: "top" }, tile(rows[2]), tile(rows[3])))));
+        HStack({ spacing: 12, align: "top" }, tile(rows[0]), tile(rows[1])), Spacer({ minLength: 0 }),
+        HStack({ spacing: 12, align: "top" }, tile(rows[2]), tile(rows[3])), Spacer({ minLength: 0 }),
+        HStack({ spacing: 0, maxWidth: "infinity", padding: { leading: 6 } }, updated(ctx, at, 13), Spacer({ minLength: 0 })))));
     }
 
-    const stale = at && ctx.now - at > 30 * 60000 ? ago(ctx.now - at) + " old" : null;
     const head = HStack({ spacing: 8, height: 32, margin: { trailing: -4 } },
       Text("Token Tank", { font: 17, weight: "semibold", color: INK, lineLimit: 1 }),
-      stale ? second(stale, 17) : null, Spacer({ minLength: 0 }), refresh("trailing"));
+      Spacer({ minLength: 0 }), updated(ctx, at, 13), refresh("trailing"));
 
     // large: 4 equal rows. The bar is the weekly limit, the line under it adds the 5-hour one.
     if (f === "large") return VStack(base, head, Spacer({ minLength: 6 }),

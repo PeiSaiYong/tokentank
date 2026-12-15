@@ -6,6 +6,19 @@ Versions follow [Semantic Versioning](https://semver.org): a new feature raises 
 To update, pull the repo, then add the widget again from the new `widget/widget.js` and `widget/widget.json` (keep your own Worker address in both).
 If you run the collector, run its install script again: it updates the collector and `hook.py`, and keeps your push key.
 
+## 1.1.0 (2026-12-15)
+
+### New
+
+- **Last update time.** The medium and large widgets show when your server last read the usage, for example "Updated 5:04 PM", with the day added when it wasn't today.
+  It turns red after 30 minutes, even when the widget has not refreshed, so you can tell at a glance when the numbers are stuck.
+  In medium it sits under the tiles, and in large it sits next to the refresh button.
+  The small widget has no room for it.
+
+### Changed
+
+- The medium widget's bars and Tanks are a little slimmer, to make room for the new line.
+
 ## 1.0.0 (2026-12-15)
 
 First launch.

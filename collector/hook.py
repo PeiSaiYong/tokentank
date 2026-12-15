@@ -32,7 +32,7 @@ import time
 AIS = {"claude", "chatgpt", "antigravity", "grok"}
 STATES = {"working", "needs", "done", "end"}
 SESSION_KEYS = ("session_id", "sessionId", "conversation_id", "conversationId", "thread_id", "threadId", "thread-id")
-USER_AGENT = "tokentank-hook/1.0.0"  # Cloudflare blocks Python's default one (error 1010)
+USER_AGENT = "tokentank-hook/1.1.0"  # Cloudflare blocks Python's default one (error 1010)
 # Seconds in which the same state of one session isn't sent again.
 REPEAT = {"working": 60, "needs": 5, "done": 5, "end": 10}
 LATE = 10          # seconds after a session's end in which a late "done" or "needs" is ignored
