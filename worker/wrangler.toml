@@ -1,0 +1,16 @@
+name = "tokentank"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Lets src/index.js import page.html as text.
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tokentank"
+# Paste the database_id that "npx wrangler d1 create tokentank" prints.
+database_id = "PASTE-YOUR-DATABASE-ID-HERE"

@@ -1,0 +1,32 @@
+{
+ "name": "Token Tank",
+ "prompt": "Make a Home Screen widget that shows my usage across Claude, ChatGPT, Antigravity and Grok in real time and when they reset, read from my own server; fill each bar in that brand's colours (Antigravity's in 4 colours); some of my plans have no 5-hour limit; show all four equally, with the weekly reset time for each AI; bars go from 100 down to 0 (show what is left); show which AI is working, needs my input (which outranks working) or just finished (done, can show beside either), with the number of sessions as icons and numbers only, no words; tap the small or medium widget to refresh; a cute springy animation on refresh; assign a token tank to each app: a little pixel tank character per AI, in that AI's colours, whose face shows that AI's own state; allow people to choose if they want the pixel art or the regular icons, and also a black & white version without colours",
+ "look": {
+  "level": 3,
+  "style": "Token Tank fuel bars",
+  "idea": "How much of each AI's week is left",
+  "hero": "Four equal brand-coloured fuel bars that drain as you use them, each with percent left and weekly reset",
+  "archetype": "color-coded list",
+  "palette": "white card; Claude orange, ChatGPT purple with white stars, Antigravity 4-colour Google gradient, Grok black",
+  "type": "rounded, rows 15 over 13"
+ },
+ "hosts": [
+  "tokentank.YOUR-SUBDOMAIN.workers.dev"
+ ],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "poll",
+   "origin": "asked",
+   "words": "in real time",
+   "minutes": 5
+  },
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 40
+  }
+ ]
+}

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Token Tank">
+<meta name="theme-color" content="#111214">
+<title>Token Tank</title>
+<style>
+:root{--bg:#f4f4f1;--card:#ffffff;--ink:#16171a;--mute:#6b6e75;--track:rgba(22,23,26,.15);--red:#b3261e;--claude:#D97757;--grok:#16171A}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1012;--card:#1a1b1e;--ink:#f2f2f3;--mute:#9a9ca3;--track:rgba(242,242,243,.15);--red:#ff8a80;--claude:#E3876A;--grok:#F2F2F3}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;padding:max(24px,env(safe-area-inset-top)) 16px 40px;-webkit-font-smoothing:antialiased}
+header{max-width:640px;margin:0 auto 18px;display:flex;justify-content:space-between;align-items:flex-end}
+h1{font-size:28px;letter-spacing:-.02em;margin:0}
+#status{font-size:13px;color:var(--mute);text-align:right}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2fb36d;margin-right:6px;vertical-align:1px}
+.stale .dot{background:#d9822b}
+main{max-width:640px;margin:0 auto;display:grid;gap:12px}
+.card{background:var(--card);border-radius:20px;padding:18px 18px 16px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.name{font-weight:650;font-size:18px}
+.tag{font-size:12px;color:var(--mute)}
+.err{font-size:13px;color:var(--red);margin-top:8px}
+.win{margin-top:14px}
+.row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px}
+.label{font-size:14px;color:var(--mute)}
+.pct{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
+.bar{height:10px;border-radius:5px;background:var(--track);overflow:hidden}
+.fill{height:100%;border-radius:5px;background:var(--accent);transition:width .6s ease;position:relative}
+.star{position:absolute;top:50%;fill:rgba(255,255,255,.85)}
+.reset{font-size:13px;color:var(--mute);margin-top:7px;font-variant-numeric:tabular-nums}
+.full .pct,.full .reset{color:var(--red)}
+.empty{color:var(--mute);font-size:14px;margin-top:10px}
+footer{max-width:640px;margin:18px auto 0;font-size:12px;color:var(--mute);text-align:center}
+</style>
+</head>
+<body>
+<header><h1>Token Tank</h1><div id="status">Loading</div></header>
+<main id="cards"></main>
+<footer>Updates about every minute from your server</footer>
+<script>
+// Alphabetical, so no AI is ranked above another. Each bar uses its brand's colours.
+var SERVICES = [
+  ["antigravity", "Antigravity", "linear-gradient(90deg,#4285F4,#EA4335,#FBBC05,#34A853)"],
+  ["chatgpt", "ChatGPT", "linear-gradient(90deg,#5B2EFF,#A855F7)", true],
+  ["claude", "Claude", "var(--claude)"],
+  ["grok", "Grok", "var(--grok)"]
+];
+var data = null, offset = 0;
+function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function now() { return Date.now() + offset; }
+function left(ms) {
+  if (ms <= 0) return "resetting now";
+  var s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+  if (d) return d + "d " + h + "h";
+  if (h) return h + "h " + (m < 10 ? "0" : "") + m + "m";
+  return m + "m " + (x < 10 ? "0" : "") + x + "s";
+}
+// Written as the widget writes it: "Fri 5 PM", "Fri 12:30 AM", or "5 PM" when it is today.
+function clock(t) {
+  var d = new Date(t), today = d.toDateString() === new Date(now()).toDateString(), o = { hour: "numeric" };
+  if (!today) o.weekday = "short";
+  if (d.getMinutes()) o.minute = "2-digit";
+  return d.toLocaleString([], o);
+}
+// The weekly limit first, then the others, as in the widget.
+function ordered(wins) {
+  var week = wins.filter(function (w) { return w.kind === "weekly"; })[0] || wins.filter(function (w) { return /week/i.test(w.label || ""); })[0] || wins[0];
+  return week ? [week].concat(wins.filter(function (w) { return w !== week; })) : wins;
+}
+// ChatGPT's purple bar carries a few small white 4-point stars, fewer on a short bar, as on the widget.
+function stars(fill) {
+  var h = fill.offsetHeight, fw = fill.offsetWidth, n = Math.min(4, Math.floor(fw / (3.5 * h)));
+  for (var i = 0; i < n; i++) {
+    var size = Math.round(h * (i % 2 ? 0.6 : 0.8)), svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 1 1"); svg.setAttribute("class", "star"); svg.setAttribute("aria-hidden", "true");
+    svg.style.width = svg.style.height = size + "px";
+    svg.style.left = Math.round(fw * (i + 0.5) / n - size / 2) + "px";
+    svg.style.marginTop = (-size / 2 + (i % 2 ? -1 : 1)) + "px";
+    var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", "M.5 0Q.58 .42 1 .5Q.58 .58 .5 1Q.42 .58 0 .5Q.42 .42 .5 0Z");
+    svg.appendChild(path); fill.appendChild(svg);
+  }
+}
+function ago(ms) { var s = Math.max(0, Math.round(ms / 1000)); if (s < 60) return s + "s ago"; var m = Math.round(s / 60); if (m < 60) return m + " min ago"; return Math.round(m / 60) + " h ago"; }
+function render() {
+  var status = document.getElementById("status"), box = document.getElementById("cards");
+  if (!data) return;
+  var at = data.at ? Date.parse(data.at) : null;
+  status.className = ""; status.textContent = "";
+  if (!at) status.textContent = "Waiting for your server";
+  else {
+    var age = now() - at;
+    status.appendChild(el("span", "dot"));
+    status.appendChild(document.createTextNode((age > 180000 ? "Last report " : "Live, updated ") + ago(age)));
+    if (age > 180000) status.className = "stale";
+  }
+  box.textContent = "";
+  var sparkly = [];
+  SERVICES.forEach(function (sv) {
+    var s = (data.services || {})[sv[0]], card = el("section", "card");
+    card.style.setProperty("--accent", sv[2]);
+    var top = el("div", "top");
+    top.appendChild(el("div", "name", sv[1]));
+    if (s && s.plan) top.appendChild(el("div", "tag", s.plan));
+    card.appendChild(top);
+    var wins = ordered((s && s.windows) || []);
+    if (!s) card.appendChild(el("div", "empty", "Waiting for first reading"));
+    else if (s.ok === false && !wins.length) card.appendChild(el("div", "err", s.error || "Could not read usage"));
+    wins.forEach(function (w) {
+      var used = Math.max(0, Math.min(100, Number(w.used) || 0)), wrap = el("div", "win" + (used >= 100 ? " full" : ""));
+      var row = el("div", "row");
+      row.appendChild(el("div", "label", w.label || "Usage"));
+      row.appendChild(el("div", "pct", Math.round(100 - used) + "% left"));
+      wrap.appendChild(row);
+      // Like a fuel gauge: the bar starts full and drains as the limit is used.
+      var bar = el("div", "bar"), fill = el("div", "fill");
+      fill.style.width = (100 - used) + "%";
+      bar.appendChild(fill); wrap.appendChild(bar);
+      if (sv[3] && used < 100) sparkly.push(fill);
+      if (w.resetsAt) { var t = Date.parse(w.resetsAt); wrap.appendChild(el("div", "reset", (used >= 100 ? "Back in " : "Resets in ") + left(t - now()) + "  ·  " + clock(t))); }
+      card.appendChild(wrap);
+    });
+    if (s && s.ok === false && wins.length) card.appendChild(el("div", "err", (s.error || "Last read failed") + ", showing last good numbers"));
+    box.appendChild(card);
+  });
+  sparkly.forEach(stars);
+}
+function load() {
+  fetch("/usage.json", { cache: "no-store" })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { data = j; if (j.serverNow) offset = Date.parse(j.serverNow) - Date.now(); render(); })
+    .catch(function () {});
+}
+load();
+setInterval(load, 5000);
+setInterval(render, 1000);
+</script>
+</body>
+</html>

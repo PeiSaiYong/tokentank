@@ -1,0 +1,11 @@
+# Never commit secrets or local state
+push-key
+*.key
+.env
+.env.*
+config.env
+.wrangler/
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
