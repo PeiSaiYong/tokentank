@@ -33,7 +33,7 @@ I want to set up Token Tank from this repository. First read README.md and docs/
 2. Cloudflare Worker: ask me if I already have a Worker address. If not, and this computer has a web browser, deploy it for me as in Part 1 of docs/SETUP.md (wrangler login, d1 create, put the database_id into worker/wrangler.toml, run schema.sql, deploy) and tell me the address. If this computer has no browser (a server), tell me to do Part 1 on my own computer and give you the address.
 3. Run "python3 collector/collector.py --once --dry-run" and show me only the percentages and reset times it prints.
 4. Install the collector with the right script for this computer (bash collector/install-macos.sh on a Mac, sudo bash collector/install.sh on Linux), using my Worker address. Confirm it is running and that my Worker address followed by /usage.json shows my numbers.
-5. Edit widget/widget.js and widget/widget.json to use my Worker address, and remove the AI tools I don't use from the SV list in widget.js. Tell me where these two files are, so I can attach them in the Claude iPhone app.
+5. Edit widget/widget.js and widget/widget.json to use my Worker address, and remove the AI tools I don't use from the SV list in widget.js. Ask me which look I want (PIXEL and COLOUR under YOUR LOOK at the top of widget.js, shown in docs/GALLERY.md) and set it. Tell me where these two files are, so I can attach them in the Claude iPhone app.
 
 Rules:
 - Never print, log, copy or send any token, key, cookie or password.
@@ -185,20 +185,21 @@ To see what it's doing: `tail -f ~/Library/Logs/tokentank.log` (press Ctrl+C to 
 
 ## Part 3C: On a cloud server
 
-This uses DigitalOcean with Ubuntu, but any Ubuntu server works.
+Any small Ubuntu server works, from any cloud provider (for example DigitalOcean, Hetzner, Vultr, Linode or AWS Lightsail).
 
 ### Create the server
 
-1. Sign up at [digitalocean.com](https://www.digitalocean.com).
-2. Click **Create**, then **Droplets**.
-3. Pick **Ubuntu** (the newest LTS), a small **Basic** size, and a region near you.
-4. Set a strong root password (or an SSH key if you know how), and create the droplet.
+1. Sign up with a cloud provider and create a new server.
+   Providers call it a server, an instance, a VPS or a droplet.
+2. Pick **Ubuntu** (the newest LTS), the smallest size, and a region near you.
+3. Set a strong root password (or an SSH key if you know how), and create the server.
 
 ### Open the server's terminal
 
-1. In DigitalOcean, click **Droplets**, then your droplet's name.
-2. Click **Web Console** at the top right.
+1. Open your server's page on the provider's website.
+2. Click its browser terminal, usually called **Console**, **Web Console** or **Launch console**.
    A black terminal opens in your browser, showing a line that ends with `#`.
+   (If you know SSH, you can also connect from your own computer with `ssh root@YOUR-SERVER-ADDRESS`.)
 
 Every command below goes into this terminal.
 Paste it and press Enter.
@@ -216,7 +217,7 @@ Then restart the server:
 reboot
 ```
 
-Wait one minute, then close the console and open **Web Console** again.
+Wait one minute, then close the console and open it again.
 
 ### Log in to your AI tools on the server
 

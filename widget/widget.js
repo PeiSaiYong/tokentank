@@ -1,4 +1,4 @@
-// Token Tank 1.1.2: plan usage of Antigravity, ChatGPT, Claude and Grok, read every minute by the person's own server
+// Token Tank 1.1.3: plan usage of Antigravity, ChatGPT, Claude and Grok, read every minute by the person's own server
 // and served by their Cloudflare Worker. All four are shown equally, in a fixed alphabetical order.
 // Each bar is filled in its brand's colours, and shows the weekly limit with its reset day and time.
 // CHANGE THIS to your own Worker's address (see docs/SETUP.md, Part 4). Also put its host name in widget.json.
@@ -98,6 +98,10 @@ function resets(ctx, w) {
   if (!w.at) return w.used > 0 ? "No reset time given" : "Ready";
   return (w.used >= 100 ? "Back " : "Resets ") + dayTime(ctx, w.at);
 }
+// The short form, where room is tight: a clock icon and the time ("Fri 12:30 AM"), or a word when there is no time ("Ready").
+const resetAt = (ctx, w, color) => w?.at
+  ? HStack({ spacing: 3 }, Icon("clock-counter-clockwise", { font: 13, width: 13, height: 13, color, label: w.used >= 100 ? "back" : "resets" }), second(dayTime(ctx, w.at), 13, { color }))
+  : second(resets(ctx, w), 13, { color });
 // When the server last read the usage: a cloud with a tick and the time ("5:02 PM"), with the day when it was not today.
 // After 30 minutes it turns into a red cloud with a warning, because the numbers may then be stuck.
 // It is quieter than the tiles (muted grey), so it reads as a footnote, not as part of an AI.
@@ -213,9 +217,7 @@ widget = {
     // Every small line in medium is the same 13 pt text, never shrunk: the reset shows as a clock icon and its time ("Fri 12:30 AM").
     if (f === "medium") {
       const tw = Math.floor((cw - 12) / 2), iw = tw - 12;
-      const resetLine = (r, on, c = r.week?.used >= 100 ? RED : S.gray) => r.week?.at
-        ? HStack({ spacing: 3 }, Icon("clock-counter-clockwise", { font: 13, width: 13, height: 13, color: c, label: r.week.used >= 100 ? "back" : "resets" }), second(dayTime(ctx, r.week.at), 13, { color: c }))
-        : second(resets(ctx, r.week), 13, { color: c });
+      const resetLine = (r, on) => resetAt(ctx, r.week, r.week?.used >= 100 ? RED : S.gray);
       const tile = (r, on = r.a.top === "needs") => VStack({ align: "leading", spacing: 4, width: tw, ...band(on, 6, 1) },
         HStack({ spacing: 4, width: iw }, r.T({ font: 15, weight: "semibold", color: inkOf(on), lineLimit: 1 }), Spacer({ minLength: 0 }), num(r.week, 15, { minScale: 0.85, ...(on ? { color: GROUND } : {}) })),
         bar(r, r.week, iw, 8, on, true),
@@ -243,7 +245,8 @@ widget = {
     const block = (r, on = r.a.top === "needs") => VStack({ align: "leading", spacing: 6, maxWidth: "infinity", ...band(on, 8, 5) },
       HStack({ spacing: 8 }, r.T({ font: 15, weight: "semibold", color: inkOf(on), lineLimit: 1 }), status(r, 13, on), Spacer({ minLength: 0 })),
       r.list.length ? r.list.map(w => VStack({ align: "leading", spacing: 4, maxWidth: "infinity" },
-        HStack({ spacing: 8 }, second(w.label, 13, { color: grayOf(on) }), Spacer({ minLength: 0 }), t(pct(w) + "  ·  " + resets(ctx, w), 13, "regular", { color: on ? grayOf(on) : hot(w) ? RED : S.gray, monospacedDigit: true })),
+        ((c = on ? grayOf(on) : hot(w) ? RED : S.gray) => HStack({ spacing: 8 }, second(w.label, 13, { color: grayOf(on) }), Spacer({ minLength: 0 }),
+          t(pct(w), 13, "regular", { color: c, monospacedDigit: true }), resetAt(ctx, w, c)))(),
         bar(r, w, cw - 16, 8, on))) : second(r.s ? "Can't read usage right now" : "No data yet", 13));
     return VStack(base, head, Spacer({ minLength: 12 }),
       rows.map((r, i) => [i ? Spacer({ minLength: 18 }) : null, block(r)]), Spacer({ minLength: 0 }));

@@ -6,6 +6,19 @@ Versions follow [Semantic Versioning](https://semver.org): a new feature raises 
 To update, pull the repo, then add the widget again from the new `widget/widget.js` and `widget/widget.json` (keep your own Worker address in both).
 If you run the collector, run its install script again: it updates the collector and `hook.py`, and keeps your push key.
 
+## 1.1.3 (2026-12-16)
+
+### Fixed
+
+- In the extra large size (iPad), a long reset time next to a long limit name, such as "Gemini weekly" with "Resets Sat 12:30 AM", could be cut off at the edge.
+  Each limit there now shows its percent, a clock icon and the reset time, the same way the medium widget does, so it always fits.
+
+### Docs
+
+- A new [gallery](docs/GALLERY.md) shows every look in every state and size, in light and dark mode.
+- All screenshots are redrawn from one sample at one moment, so the widget and the live page agree.
+- The cloud server steps now work with any provider, not just one.
+
 ## 1.1.2 (2026-12-15)
 
 ### Changed

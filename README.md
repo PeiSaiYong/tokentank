@@ -2,7 +2,12 @@
 
 See how much of your AI plans is left, and when each limit resets, on your iPhone Home Screen.
 
-**Version 1.1.2** · [What's new](CHANGELOG.md)
+**Version 1.1.3** · [What's new](CHANGELOG.md) · [Gallery: every look, state and size](docs/GALLERY.md)
+
+<p>
+<img src="docs/images/widgets-light.png" alt="The widget in small, medium and large sizes" width="49%">
+<img src="docs/images/widgets-dark.png" alt="The same widget sizes in dark mode" width="49%">
+</p>
 
 It covers four AI tools: **Antigravity**, **ChatGPT** (through Codex), **Claude** (through Claude Code) and **Grok** (through Grok Build).
 You can use any of them, you don't need all four.
@@ -38,10 +43,7 @@ Change them before you add the widget (see [docs/SETUP.md](docs/SETUP.md), Part 
 
 <img src="docs/images/looks.png" alt="The medium widget in all four looks: pixel Tanks or plain icons, in colour or black and white" width="100%">
 
-<p>
-<img src="docs/images/widgets-light.png" alt="The widget in small, medium and large sizes" width="49%">
-<img src="docs/images/widgets-dark.png" alt="The same widget sizes in dark mode" width="49%">
-</p>
+The [gallery](docs/GALLERY.md) shows every look in every state and size, in light and dark mode.
 
 The live web page shows every limit of every plan, with a countdown to each reset:
 
@@ -50,8 +52,8 @@ The live web page shows every limit of every plan, with a countdown to each rese
 <img src="docs/images/live-page-dark.png" alt="The live web page in dark mode" width="32%">
 </p>
 
-All four screenshots show the same sample numbers at the same moment.
-In the widget screenshots, Antigravity has a session waiting for an answer, and ChatGPT and Claude have sessions working.
+All screenshots show the same sample numbers at the same moment.
+In the widget screenshots, Claude has a session waiting for your answer and one that just finished, ChatGPT has two sessions working, and Antigravity and Grok are resting.
 
 > **Unofficial project.**
 > Not made by, or affiliated with, Anthropic, OpenAI, Google or xAI.
